@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUTR - ERP Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-header {
+            text-align: center;
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .login-header img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 12px;
+        }
+        .login-header h2 {
+            margin: 0;
+            color: #1f2937;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .role-tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(229, 231, 235, 0.5);
+            background: rgba(249, 250, 251, 0.5);
+        }
+        .role-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+        .role-tab.active {
+            color: #7c3aed;
+            border-bottom: 2px solid #7c3aed;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .login-body {
+            padding: 24px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+            box-shadow: 0 4px 10px rgba(139,92,246,0.3);
+        }
+        .login-btn:hover {
+            background: linear-gradient(90deg, #5b21b6, #7c3aed); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(139,92,246,0.4);
+        }
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            display: none;
+        }
+        .alert-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #f87171;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <!-- Simple generic university logo placeholder -->
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <h2>OUTR - ERP</h2>
+        </div>
+        
+        <div class="role-tabs">
+            <div class="role-tab active" onclick="setRole('student', this)">STUDENT</div>
+            <div class="role-tab" onclick="setRole('faculty', this)">FACULTY</div>
+            <div class="role-tab" onclick="setRole('admin', this)">ADMIN</div>
+        </div>
+
+        <div class="login-body">
+            <div id="error-msg" class="alert alert-error">Invalid credentials</div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label id="user-label">OUTR REGISTRATION NUMBER</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter RegNo. or AppNo." required>
+                </div>
+                <div class="form-group">
+                    <label>PASSWORD</label>
+                    <input type="password" id="password" class="form-control" placeholder="..........." required>
+                </div>
+                <button type="submit" class="login-btn" id="login-btn-text">Log in as Student</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        let currentRole = 'student';
+
+        function setRole(role, el) {
+            currentRole = role;
+            document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            
+            const btn = document.getElementById('login-btn-text');
+            const label = document.getElementById('user-label');
+            const input = document.getElementById('username');
+
+            if (role === 'student') {
+                btn.textContent = 'Log in as Student';
+                label.textContent = 'OUTR REGISTRATION NUMBER';
+                input.placeholder = 'Enter RegNo. or AppNo.';
+                input.value = '23110325'; // Default for demo
+            } else if (role === 'faculty') {
+                btn.textContent = 'Log in as Faculty';
+                label.textContent = 'FACULTY ID';
+                input.placeholder = 'Enter Faculty ID';
+                input.value = 'faculty1'; // Default for demo
+            } else {
+                btn.textContent = 'Log in as Admin';
+                label.textContent = 'ADMIN USERNAME';
+                input.placeholder = 'Enter Admin Username';
+                input.value = 'admin'; // Default for demo
+            }
+        }
+
+        // Set default values for fast demoing
+        document.getElementById('username').value = '23110325';
+        document.getElementById('password').value = 'password';
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role: currentRole })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    // Store user data in localStorage
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // Redirect based on role
+                    if (currentRole === 'student') window.location.href = '/student.html';
+                    else if (currentRole === 'faculty') window.location.href = '/faculty.html';
+                    else window.location.href = '/admin.html';
+                } else {
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = data.message;
+                }
+            } catch (err) {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = 'Server error. Please try again.';
+            }
+        });
+    </script>
+</body>
+</html>

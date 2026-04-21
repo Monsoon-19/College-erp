@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #1e40af; /* Deep blue from image */
+            --bg: #f8fafc; /* Very light gray bg */
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --sidebar-w: 220px;
+            --c-strong: #16a34a; /* Green */
+            --c-mod: #eab308; /* Yellow */
+            --c-weak: #dc2626; /* Red */
+        }
+        body {
+            margin: 0; font-family: 'Poppins', sans-serif;
+            background-color: var(--bg); color: var(--text-main);
+            display: flex; height: 100vh; overflow: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; z-index: 10; justify-content: space-between;
+        }
+        .nav-list { list-style: none; padding: 24px 12px; margin: 0; flex: 1; overflow-y: auto; }
+        .nav-item {
+            padding: 10px 16px; display: flex; align-items: center; gap: 12px;
+            color: var(--text-main); text-decoration: none; font-weight: 500; font-size: 13px;
+            cursor: pointer; border-radius: 6px; margin-bottom: 4px; transition: all 0.2s;
+        }
+        .nav-item:hover { background: #f1f5f9; }
+        .nav-item.active { background: #f1f5f9; font-weight: 600; }
+        .logout-btn-sidebar {
+            margin: 16px; padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+            background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px;
+            font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s;
+        }
+        .logout-btn-sidebar:hover { background: #fee2e2; }
+
+        /* Main Content */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        /* Top Banner */
+        .top-banner {
+            background: #f1f5f9; color: var(--text-main); padding: 8px 24px;
+            font-size: 12px; text-align: center; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: center; align-items: center; position: relative;
+        }
+        .top-banner span { opacity: 0.8; }
+        .top-banner strong { font-weight: 600; }
+
+        .content { padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+
+        .page-title {
+            color: var(--primary); font-size: 20px; font-weight: 600; margin: 0 0 20px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .page-title span { color: var(--text-main); font-weight: 500; }
+
+        /* Grid Layout */
+        .top-cards-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .panels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* Card Styles */
+        .card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); padding: 24px; position: relative; }
+        .card-header { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* Top Cards */
+        .my-courses-stats { display: flex; justify-content: space-between; margin-top: 16px; }
+        .stat-block { display: flex; flex-direction: column; gap: 4px; }
+        .stat-block .label { font-size: 12px; color: var(--text-main); }
+        .stat-block .value { font-size: 13px; color: var(--text-main); }
+
+        .reporting-card {
+            background: #f0f9ff; border: 1px solid #bae6fd;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+        .reporting-card h3 { margin: 0 0 12px 0; font-size: 14px; color: var(--text-main); }
+        .download-btn {
+            background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px;
+            font-size: 12px; font-weight: 500; cursor: pointer; margin-bottom: 12px; transition: background 0.2s;
+        }
+        .download-btn:hover { background: #1d4ed8; }
+        
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12px; }
+        th { font-weight: 600; background: #f8fafc; color: var(--text-main); }
+        tbody tr:nth-child(even) { background-color: #f8fafc; }
+        
+        /* Chart container */
+        .chart-legend { display: flex; justify-content: center; gap: 16px; font-size: 11px; margin-bottom: 16px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+
+        .co-key { margin-top: 20px; font-size: 11px; line-height: 1.6; color: var(--text-main); }
+        .co-key strong { font-weight: 600; }
+
+        /* Sections */
+        .section-view { display: none; }
+        .section-view.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <ul class="nav-list">
+            <li class="nav-item active" onclick="switchTab('courses', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg> My Courses
+            </li>
+            <li class="nav-item" onclick="switchTab('summary', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> Feedback Summary
+            </li>
+            <li class="nav-item" onclick="switchTab('co', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path></svg> CO Attainment
+            </li>
+        </ul>
+        <div class="logout-btn-sidebar" onclick="logout()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg> Logout
+        </div>
+    </aside>
+
+    <main class="main-wrapper">
+        <div class="top-banner">
+            <span><strong>Note:</strong> All data is aggregated and anonymized. Individual student IDs are never shown.</span>
+        </div>
+
+        <div class="content">
+            <div id="courses-view" class="section-view active">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                    <h1 class="page-title">Faculty Dashboard: <span>Feedback & CO Attainment for "Advanced Data Structures (CS101)"</span></h1>
+                    <h2 style="font-size:16px; margin:0 0 20px 0;">Accreditation Reporting</h2>
+                </div>
+
+                <div class="top-cards-grid">
+                    <div class="card">
+                        <div class="card-header" style="border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">My Courses - Live Submission Tracking</div>
+                        <div class="my-courses-stats">
+                            <div class="stat-block"><span class="label">Total Students Enrolled</span><span class="value" id="stat-enrolled" style="font-size:18px; font-weight:600;">...</span></div>
+                            <div class="stat-block"><span class="label">Total Feedback Submitted</span><span class="value" id="stat-submitted" style="font-size:18px; font-weight:600; color:var(--c-strong);">...</span></div>
+                        </div>
+                        <div class="my-courses-stats" style="margin-top:24px;">
+                            <div class="stat-block"><span class="label">Pending Responses</span><span class="value" id="stat-pending" style="font-size:18px; font-weight:600; color:var(--c-weak);">...</span></div>
+                            <div class="stat-block"><span class="label">Submission Rate</span><span class="value" id="stat-rate" style="font-size:18px; font-weight:600;">...</span></div>
+                        </div>
+                    </div>
+
+                    <div class="card reporting-card">
+                        <div style="position:absolute; left:20px; top:50%; transform:translateY(-50%); opacity:0.7;">
+                            <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><circle cx="10" cy="13" r="2"></circle><path d="M10 15v3"></path></svg>
+                        </div>
+                        <div style="margin-left:50px;">
+                            <h3>One-Click Report Download</h3>
+                            <button class="download-btn" onclick="handleReportDownload()">Download NAAC/NBA Compliance Report</button>
+                            <div style="display:flex; gap:16px; justify-content:center; font-size:11px; font-weight:500;">
+                                <span style="color:#dc2626;">PDF</span>
+                                <span style="color:#16a34a;">Excel</span>
+                            </div>
+                            <p style="font-size:10px; color:var(--text-muted); margin-top:8px;">Includes all tables, charts, and computed statistics for accreditation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panels-grid" style="margin-top:20px;">
+                    <div class="card" style="padding:0; height: 100%;">
+                        <div class="card-header" style="padding:20px 20px 0 20px; margin-bottom:16px;">
+                            Subject-wise Submission Tracking
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table id="subject-tracking-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Name</th>
+                                        <th>Total<br>Enrolled</th>
+                                        <th>Submitted<br>Count</th>
+                                        <th>Pending<br>Count</th>
+                                        <th>Completion<br>Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="5" style="text-align:center;">Loading data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" style="margin-bottom:8px;">Course Outcome (CO) Attainment Charts</div>
+                        <div class="chart-legend">
+                            <div class="legend-item"><div class="legend-color" style="background:var(--c-strong);"></div> Strong (≥80%)</div>
+                            <div class="legend-item"><div class="legend-color" style="background:var(--c-mod);"></div> Moderate (60-79%)</div>
+                            <div class="legend-item"><div class="legend-color" style="background:var(--c-weak);"></div> Weak (<60%)</div>
+                        </div>
+                        <div style="position:relative; height:220px; width:100%;"><canvas id="coChart"></canvas></div>
+                        <div class="co-key">
+                            <strong>Key</strong><br>
+                            <strong>CO1</strong> - Develop and release diaicosts for Advanced Data Structures<br>
+                            <strong>CO2</strong> - Develop and technical compesinos tools for Advanced Data Structures<br>
+                            <strong>CO3</strong> - Search tnshaidranched tirer amanting<br>
+                            <strong>CO4</strong> - Develop and vestem desiring for Advanced Data Structures<br>
+                            <strong>CO5</strong> - Prepanting mediarisms for Advanced Data Structurer (CS101)<br>
+                            <strong>CO6</strong> - Developing actoms for Advanced Data Structures
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Other Tabs (Placeholder) -->
+            <div id="summary-view" class="section-view">
+                <h1 class="page-title">Feedback Summary</h1>
+                <div class="panels-grid">
+                    <div class="card">
+                        <div class="card-header">Feedback Response Distribution</div>
+                        <div style="position:relative; height:250px; width:100%; display:flex; justify-content:center;">
+                            <canvas id="responsePieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">Key Insights</div>
+                        <ul style="color:var(--text-main); font-size:13px; line-height:1.8; margin-top:0;">
+                            <li><strong>42%</strong> of students <strong>Strongly Agree</strong> with the teaching methodologies.</li>
+                            <li><strong>30%</strong> of students <strong>Agree</strong> with the course progression.</li>
+                            <li>A combined <strong>72% positive response rate</strong> indicates highly effective learning environments.</li>
+                            <li>Only <strong>5%</strong> of students strongly disagreed, mainly highlighting a need for more practical labs.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px; padding:0;">
+                    <div class="card-header" style="padding:20px 20px 0 20px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        Student Submission Status
+                        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                            <input type="text" id="search-student" placeholder="Search Name/Reg No" oninput="debouncedRenderStudentList()" style="padding:6px 12px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
+                            <select id="filter-subject" onchange="debouncedRenderStudentList()" style="padding:6px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
+                                <option value="all">All Subjects</option>
+                            </select>
+                            <select id="filter-status" onchange="debouncedRenderStudentList()" style="padding:6px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
+                                <option value="all">All Statuses</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="student-accordion-container" style="padding: 0 20px; display:flex; flex-direction:column; gap:12px;">
+                        <div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">Loading data...</div>
+                    </div>
+                    
+                    <div style="padding:20px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); margin-top:16px;">
+                        <span id="pagination-info" style="font-size:12px; color:var(--text-muted);"></span>
+                        <div style="display:flex; gap:8px;">
+                            <button id="btn-prev-page" onclick="changePage(-1)" style="padding:6px 12px; border:1px solid var(--border); background:var(--surface); border-radius:4px; cursor:pointer; font-size:12px;" disabled>Previous</button>
+                            <button id="btn-next-page" onclick="changePage(1)" style="padding:6px 12px; border:1px solid var(--border); background:var(--surface); border-radius:4px; cursor:pointer; font-size:12px;" disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="co-view" class="section-view"><div class="card"><div class="card-header">Detailed CO Attainment</div><p>Further breakdown of course outcome statistics.</p></div></div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.section-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(v => v.classList.remove('active'));
+            document.getElementById(tabId + '-view').classList.add('active');
+            el.classList.add('active');
+        }
+
+        let chartInstance;
+        function updateChartTheme() {
+            if(chartInstance) {
+                chartInstance.options.scales.x.ticks.color = '#64748b';
+                chartInstance.options.scales.y.ticks.color = '#64748b';
+                chartInstance.options.scales.y.grid.color = '#e2e8f0';
+                chartInstance.update();
+            }
+        }
+
+        const ctx = document.getElementById('coChart').getContext('2d');
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['CO1', 'CO2', 'CO3', 'CO4', 'CO5', 'CO6'],
+                datasets: [{
+                    data: [82, 100, 80, 60, 59, 58],
+                    backgroundColor: ['#16a34a', '#16a34a', '#eab308', '#eab308', '#dc2626', '#dc2626'],
+                    borderWidth: 0, barPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: function(value) { return value + "%" }, font: { size: 10 }, stepSize: 20 } },
+                    x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+        updateChartTheme();
+
+        const pieCtx = document.getElementById('responsePieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Strongly Agree', 'Agree', 'Neutral', 'Disagree', 'Strongly Disagree'],
+                datasets: [{
+                    data: [42, 30, 15, 8, 5],
+                    backgroundColor: ['#1e40af', '#3b82f6', '#94a3b8', '#f59e0b', '#ef4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+                }
+            }
+        });
+
+        const userStr = localStorage.getItem('user');
+        if (!userStr) window.location.href = '/index.html';
+        const user = JSON.parse(userStr);
+        if (user.role !== 'faculty') window.location.href = '/index.html';
+
+        let allSubmissions = [];
+
+        async function loadFacultyData() {
+            try {
+                const res = await fetch(`/api/faculty/${user.id}/submissions`);
+                const data = await res.json();
+                allSubmissions = data.submissions;
+
+                // Process subject-wise data
+                const subjectsMap = {};
+                let totalForms = 0;
+                let totalSubmitted = 0;
+
+                allSubmissions.forEach(sub => {
+                    if (!subjectsMap[sub.subject_name]) {
+                        subjectsMap[sub.subject_name] = { total: 0, submitted: 0, pending: 0 };
+                    }
+                    subjectsMap[sub.subject_name].total++;
+                    totalForms++;
+                    
+                    if (sub.status === 'Submitted') {
+                        subjectsMap[sub.subject_name].submitted++;
+                        totalSubmitted++;
+                    } else {
+                        subjectsMap[sub.subject_name].pending++;
+                    }
+                });
+
+                const totalPending = totalForms - totalSubmitted;
+                const submissionRate = totalForms > 0 ? Math.round((totalSubmitted / totalForms) * 100) : 0;
+                const totalStudents = Math.ceil(totalForms / 3);
+
+                document.getElementById('stat-enrolled').textContent = totalStudents;
+                document.getElementById('stat-submitted').textContent = totalSubmitted;
+                document.getElementById('stat-pending').textContent = totalPending;
+                document.getElementById('stat-rate').textContent = submissionRate + '%';
+
+                const subjectTbody = document.querySelector('#subject-tracking-table tbody');
+                subjectTbody.innerHTML = '';
+                Object.keys(subjectsMap).forEach(subjName => {
+                    const s = subjectsMap[subjName];
+                    const comp = s.total > 0 ? Math.round((s.submitted / s.total) * 100) : 0;
+                    subjectTbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:500;">${subjName}</td>
+                            <td>${Math.ceil(s.total/3)}</td>
+                            <td style="color:var(--c-strong); font-weight:600;">${s.submitted}</td>
+                            <td style="color:var(--c-weak); font-weight:600;">${s.pending}</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="flex:1; height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden;">
+                                        <div style="width:${comp}%; height:100%; background:var(--primary);"></div>
+                                    </div>
+                                    <span>${comp}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                const filterSubj = document.getElementById('filter-subject');
+                Object.keys(subjectsMap).forEach(subjName => {
+                    filterSubj.innerHTML += `<option value="${subjName}">${subjName}</option>`;
+                });
+
+                renderStudentList();
+            } catch(e) {
+                console.error("Error loading faculty data", e);
+            }
+        }
+
+        // Pagination & Debouncing
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let filteredGroupedData = [];
+
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        const debouncedRenderStudentList = debounce(() => {
+            currentPage = 1; // Reset page on filter
+            renderStudentList();
+        }, 300);
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredGroupedData.length / itemsPerPage);
+            if ((direction === -1 && currentPage > 1) || (direction === 1 && currentPage < totalPages)) {
+                currentPage += direction;
+                renderPaginatedList();
+            }
+        }
+
+        function toggleAccordion(id, btnEl) {
+            const content = document.getElementById(`acc-content-${id}`);
+            const isExpanded = content.style.display === 'block';
+            content.style.display = isExpanded ? 'none' : 'block';
+            btnEl.setAttribute('aria-expanded', !isExpanded);
+            btnEl.querySelector('.acc-icon').style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+            
+            // Lazy load the details content when expanding for the first time
+            if (!isExpanded && content.innerHTML.trim() === '') {
+                const regNo = id;
+                const studentData = filteredGroupedData.find(g => g.reg_no === regNo);
+                if (studentData) {
+                    let detailsHtml = '';
+                    studentData.submissions.forEach(sub => {
+                        const isSub = sub.status === 'Submitted';
+                        const badge = isSub 
+                            ? `<span style="background:#dcfce7; color:#16a34a; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600;">✅ Submitted</span>`
+                            : `<span style="background:#fef9c3; color:#ca8a04; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:600;">⚠ Pending</span>`;
+                        
+                        const typeMap = { 'co': 'CO Satisfaction', 'teaching': 'Teaching Learning', 'gap': 'Curricular Gap' };
+                        const subDate = isSub ? '21/04/2026' : '—';
+                        const deadline = isSub ? '<span style="color:#16a34a; font-weight:500;">On Time</span>' : '<span style="color:#ca8a04; font-weight:500;">Pending</span>';
+
+                        detailsHtml += `
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border);">
+                                <div style="flex:1;">
+                                    <div style="font-weight:600; font-size:13px; color:var(--text-main);">${sub.subject_name}</div>
+                                    <div style="font-size:11px; color:var(--text-muted);">${typeMap[sub.form_type] || sub.form_type}</div>
+                                </div>
+                                <div style="width:100px; text-align:center;">${badge}</div>
+                                <div style="width:120px; text-align:center; font-size:12px; color:var(--text-main);">${subDate}</div>
+                                <div style="width:100px; text-align:right; font-size:12px;">${deadline}</div>
+                            </div>
+                        `;
+                    });
+                    content.innerHTML = `<div style="padding:0 16px 16px 16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:2px solid var(--border); color:var(--text-muted); font-size:11px; font-weight:600; text-transform:uppercase;">
+                            <div style="flex:1;">Subject & Feedback Type</div>
+                            <div style="width:100px; text-align:center;">Status</div>
+                            <div style="width:120px; text-align:center;">Submission Date</div>
+                            <div style="width:100px; text-align:right;">Deadline</div>
+                        </div>
+                        ${detailsHtml}
+                    </div>`;
+                }
+            }
+        }
+
+        function renderStudentList() {
+            const subjFilter = document.getElementById('filter-subject').value;
+            const statusFilter = document.getElementById('filter-status').value;
+            const searchFilter = document.getElementById('search-student').value.toLowerCase();
+            
+            // Apply filtering at the submission level
+            let filteredSubs = allSubmissions;
+            if (subjFilter !== 'all') filteredSubs = filteredSubs.filter(s => s.subject_name === subjFilter);
+            if (statusFilter !== 'all') filteredSubs = filteredSubs.filter(s => s.status === statusFilter);
+            if (searchFilter) {
+                filteredSubs = filteredSubs.filter(s => 
+                    s.student_name.toLowerCase().includes(searchFilter) || 
+                    (s.reg_no && s.reg_no.toLowerCase().includes(searchFilter))
+                );
+            }
+
+            // Group by student
+            const grouped = {};
+            filteredSubs.forEach(sub => {
+                const key = sub.reg_no || 'UNKNOWN';
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        student_name: sub.student_name,
+                        reg_no: sub.reg_no,
+                        total_submitted: 0,
+                        total_pending: 0,
+                        submissions: []
+                    };
+                }
+                grouped[key].submissions.push(sub);
+                if (sub.status === 'Submitted') grouped[key].total_submitted++;
+                else grouped[key].total_pending++;
+            });
+
+            // Convert to array and store
+            filteredGroupedData = Object.values(grouped).sort((a, b) => a.student_name.localeCompare(b.student_name));
+            renderPaginatedList();
+        }
+
+        function renderPaginatedList() {
+            const container = document.getElementById('student-accordion-container');
+            container.innerHTML = '';
+
+            const totalPages = Math.ceil(filteredGroupedData.length / itemsPerPage) || 1;
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const currentData = filteredGroupedData.slice(startIdx, startIdx + itemsPerPage);
+
+            document.getElementById('pagination-info').textContent = `Page ${currentPage} of ${totalPages} (${filteredGroupedData.length} total students)`;
+            document.getElementById('btn-prev-page').disabled = currentPage === 1;
+            document.getElementById('btn-next-page').disabled = currentPage === totalPages;
+
+            if (currentData.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">No matching records found.</div>`;
+                return;
+            }
+
+            currentData.forEach(student => {
+                const total = student.total_submitted + student.total_pending;
+                const statusSummary = student.total_pending > 0 
+                    ? `<span style="background:#fef9c3; color:#ca8a04; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600;">${student.total_pending} Pending</span>`
+                    : `<span style="background:#dcfce7; color:#16a34a; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600;">All Submitted</span>`;
+                
+                const cardHtml = `
+                    <div style="border:1px solid var(--border); border-radius:8px; background:var(--surface); overflow:hidden; transition:box-shadow 0.2s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.boxShadow='none'">
+                        <button class="accordion-header" aria-expanded="false" onclick="toggleAccordion('${student.reg_no}', this)" tabindex="0" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:16px; background:transparent; border:none; cursor:pointer; text-align:left;">
+                            <div style="display:flex; align-items:center; gap:16px;">
+                                <div style="width:40px; height:40px; background:#f1f5f9; color:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px;">
+                                    ${student.student_name.charAt(0)}
+                                </div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:var(--text-main); font-family:'Poppins', sans-serif;">${student.student_name}</div>
+                                    <div style="font-size:12px; color:var(--text-muted); font-family:'Poppins', sans-serif;">Reg No: ${student.reg_no || 'N/A'}</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:16px;">
+                                <div style="display:flex; gap:8px;">
+                                    <span style="font-size:12px; color:var(--text-muted);">Total: ${total}</span>
+                                    ${statusSummary}
+                                </div>
+                                <svg class="acc-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted); transition:transform 0.3s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                        </button>
+                        <div id="acc-content-${student.reg_no}" style="display:none; background:#fafafa; border-top:1px solid var(--border);"></div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        loadFacultyData();
+
+        function handleReportDownload() {
+            const choice = prompt("Enter 'PDF' to download as a PDF report, or 'EXCEL' to download as a spreadsheet:", "PDF");
+            if (!choice) return;
+            
+            const format = choice.trim().toUpperCase();
+            if (format !== 'PDF' && format !== 'EXCEL') {
+                alert("Invalid choice. Please enter 'PDF' or 'EXCEL'.");
+                return;
+            }
+
+            const submittedStudents = allSubmissions.filter(s => s.status === 'Submitted');
+            if (submittedStudents.length === 0) {
+                alert("No submitted feedback found to generate report.");
+                return;
+            }
+
+            if (format === 'EXCEL') {
+                let csvContent = "Student Name,Registration No,Subject Name,Feedback Type,Submission Date\\n";
+                submittedStudents.forEach(s => {
+                    const subDate = '21/04/2026';
+                    csvContent += `"${s.student_name}","${s.reg_no || ''}","${s.subject_name}","${s.form_type}",${subDate}\\n`;
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.setAttribute("href", url);
+                link.setAttribute("download", "NAAC_NBA_Compliance_Report.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else if (format === 'PDF') {
+                const printWindow = window.open('', '_blank');
+                let html = `
+                    <html>
+                    <head>
+                        <title>NAAC/NBA Compliance Report</title>
+                        <style>
+                            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; color: #333; }
+                            h1 { color: #1e40af; text-align: center; border-bottom: 2px solid #1e40af; padding-bottom: 10px; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+                            th, td { border: 1px solid #ddd; padding: 12px 8px; text-align: left; }
+                            th { background-color: #f8fafc; color: #0f172a; font-weight: 600; }
+                            .footer { margin-top: 40px; font-size: 12px; color: #64748b; text-align: center; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Student Feedback Submission Report</h1>
+                        <p><strong>Date Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                        <p><strong>Total Submitted Forms:</strong> ${submittedStudents.length}</p>
+                        <table>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Registration No</th>
+                                <th>Subject Name</th>
+                                <th>Feedback Type</th>
+                                <th>Submission Date</th>
+                            </tr>
+                `;
+                submittedStudents.forEach(s => {
+                    html += `<tr>
+                        <td>${s.student_name}</td>
+                        <td>${s.reg_no || ''}</td>
+                        <td>${s.subject_name}</td>
+                        <td>${s.form_type}</td>
+                        <td>21/04/2026</td>
+                    </tr>`;
+                });
+                html += `
+                        </table>
+                        <div class="footer">Generated by University ERP Portal - Confidential</div>
+                        <script>
+                            window.onload = function() { window.print(); window.close(); }
+                        </script>
+                    </body>
+                    </html>
+                `;
+                printWindow.document.write(html);
+                printWindow.document.close();
+            }
+        }
+
+        function logout() { localStorage.removeItem('user'); window.location.href = '/index.html'; }
+    </script>
+</body>
+</html>

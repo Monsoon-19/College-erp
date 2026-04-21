@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provide Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --bg: #f4f7fe;
+            --surface: #ffffff;
+            --text-main: #2b3674;
+            --text-muted: #8f9bba;
+            --border: #f1f5f9;
+        }
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+        }
+        .header {
+            background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+            padding: 20px 40px;
+            border-bottom: none;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .back-btn {
+            text-decoration: none;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { color: white; transform: translateX(-4px); }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .form-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            margin-bottom: 32px;
+            border: none;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+            margin-top: 0;
+        }
+        .feedback-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+        }
+        .feedback-table th, .feedback-table td {
+            padding: 16px 8px;
+            text-align: center;
+        }
+        .feedback-table th.question-header, .feedback-table td.question-cell {
+            text-align: left;
+            width: 45%;
+        }
+        .feedback-table th {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            vertical-align: bottom;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .feedback-table tbody tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        .feedback-table tbody tr {
+            transition: background-color 0.2s;
+        }
+        .feedback-table tbody tr:hover {
+            background-color: #f3f4f6;
+        }
+        .question-cell {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .radio-cell input[type="radio"] {
+            accent-color: var(--primary);
+            width: 22px; 
+            height: 22px;
+            cursor: pointer;
+            margin: 0;
+        }
+        .submit-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 24px;
+        }
+        .submit-btn {
+            background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 16px 64px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(139,92,246,0.3);
+        }
+        .submit-btn:hover { background: linear-gradient(90deg, #5b21b6, #7c3aed); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(139,92,246,0.4); }
+        #success-msg {
+            display: none;
+            background: #d1fae5;
+            color: #065f46;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="#" onclick="window.history.back(); return false;" class="back-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Subjects
+        </a>
+        <h2 style="margin:0; font-size: 18px; margin-right:auto;" id="subject-title">Loading...</h2>
+    </div>
+
+    <div class="container">
+        <div id="success-msg">Feedback submitted successfully! Redirecting...</div>
+
+        <form id="feedbackForm">
+            <div class="form-card" id="form-card-container">
+                <h3 class="section-title" id="form-section-title">Loading Questions...</h3>
+                <div id="questions-container"></div>
+            </div>
+
+            <div class="submit-container">
+                <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const subjectId = urlParams.get('subject');
+        const subjectName = urlParams.get('name');
+        const formType = urlParams.get('type');
+        
+        document.getElementById('subject-title').textContent = subjectName + ' - Feedback Form';
+
+        const userStr = localStorage.getItem('user');
+        if (!userStr) window.location.href = '/index.html';
+        const user = JSON.parse(userStr);
+
+        const questionBank = {
+            'teaching': {
+                title: 'Teaching Learning Feedback Form',
+                questions: [
+                    "Communicated clearly",
+                    "Covered syllabus effectively",
+                    "Assigned relevant homework",
+                    "Allowed sufficient time for assignments",
+                    "Encouraged class participation",
+                    "Gave exams reflecting lecture content",
+                    "Provided constructive feedback",
+                    "Used practical examples for better understanding",
+                    "Maintained regularity and punctuality",
+                    "Overall teaching effectiveness was satisfactory"
+                ]
+            },
+            'co': {
+                title: 'CO Attainment Satisfaction Analysis',
+                questions: [
+                    "Course objectives were clearly stated at the beginning.",
+                    "The course helped in developing analytical and problem-solving skills.",
+                    "Practical implementation concepts were clearly demonstrated.",
+                    "The course content was relevant to the stated outcomes.",
+                    "Assignments and projects helped achieve course outcomes.",
+                    "The course improved my ability to design and conduct experiments.",
+                    "The course improved my technical communication skills.",
+                    "The course helped me understand ethical and professional responsibilities.",
+                    "The course motivated me to pursue lifelong learning.",
+                    "Overall, the stated course outcomes were successfully achieved."
+                ]
+            },
+            'gap': {
+                title: 'Curricular Gap Analysis',
+                questions: [
+                    "Syllabus is aligned with current industry trends.",
+                    "Additional modern topics/tools should be added to the curriculum.",
+                    "The curriculum bridges the gap between academia and industry.",
+                    "Practical laboratory sessions were sufficient and relevant.",
+                    "The course textbook and materials are up-to-date.",
+                    "Industry expert lectures would improve this course.",
+                    "More project-based learning should be integrated.",
+                    "The syllabus depth is adequate for competitive exams.",
+                    "There is a need for software/tool-based training in this subject.",
+                    "The curriculum structure helps in placements and internships."
+                ]
+            }
+        };
+
+        const currentBank = questionBank[formType];
+        if (!currentBank) {
+            alert('Invalid form type');
+            window.location.href = '/student.html';
+        }
+
+        document.getElementById('form-section-title').textContent = currentBank.title;
+
+        const options = [
+            { val: 5, label: "Strongly Agree" },
+            { val: 4, label: "Agree" },
+            { val: 3, label: "Neutral" },
+            { val: 2, label: "Disagree" },
+            { val: 1, label: "Strongly Disagree" }
+        ];
+
+        let html = `
+            <table class="feedback-table">
+                <thead>
+                    <tr>
+                        <th class="question-header">Please rate your satisfaction with...</th>
+                        ${options.map(opt => `<th>${opt.label}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        currentBank.questions.forEach((qText, idx) => {
+            let optionsHtml = options.map(opt => `
+                <td class="radio-cell">
+                    <input type="radio" name="${formType}_q${idx+1}" value="${opt.val}" required title="${opt.label}">
+                </td>
+            `).join('');
+
+            html += `
+                <tr>
+                    <td class="question-cell">${qText}</td>
+                    ${optionsHtml}
+                </tr>
+            `;
+        });
+        
+        html += `
+                </tbody>
+            </table>
+        `;
+        document.getElementById('questions-container').innerHTML = html;
+
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = 'Submitting...';
+
+            const formData = new FormData(e.target);
+            const responses = [];
+            
+            for (let [key, value] of formData.entries()) {
+                responses.push({
+                    question_id: key,
+                    category: formType,
+                    rating: parseInt(value)
+                });
+            }
+
+            try {
+                const res = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: user.id,
+                        subject_id: subjectId,
+                        form_type: formType,
+                        responses: responses
+                    })
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('feedbackForm').style.display = 'none';
+                    document.getElementById('success-msg').style.display = 'block';
+                    setTimeout(() => { window.history.back(); }, 2000);
+                } else {
+                    alert(data.message || 'Submission failed');
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('submitBtn').textContent = 'Submit Feedback';
+                }
+            } catch (err) {
+                alert('Server error');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
