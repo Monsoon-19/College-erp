@@ -96,6 +96,26 @@
         .profile-dropdown.show { display: flex; }
         .dropdown-item { padding: 10px 16px; font-size: 13px; color: var(--text-main); text-decoration: none; cursor: pointer; transition: background 0.2s; }
         .dropdown-item:hover { background: var(--bg); }
+
+        /* Mapping Sub-tabs */
+        .m-tab { padding:10px 16px; font-size:13px; font-weight:500; cursor:pointer; color:var(--text-muted); border-bottom:2px solid transparent; white-space:nowrap; transition:0.2s; }
+        .m-tab:hover { color:var(--text-main); }
+        .m-tab.active { color:var(--primary); border-bottom-color:var(--primary); font-weight:600; }
+        .m-view { display:none; animation:fadeIn 0.3s; }
+        .m-view.active { display:block; }
+
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .stat-card .val { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .stat-card .lbl { font-size: 11px; color: var(--text-muted); font-weight: 500; line-height: 1.2; }
+        
+        .form-select { width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:'Poppins', sans-serif; outline:none; background:var(--surface); }
+        .form-select:focus { border-color:var(--primary); }
+        
+        .badge { padding:4px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+        .badge-draft { background:#f1f5f9; color:#475569; }
+        .badge-pending { background:#fef9c3; color:#ca8a04; }
+        .badge-approved { background:#dcfce7; color:#16a34a; }
+        .badge-rejected { background:#fee2e2; color:#dc2626; }
     </style>
 </head>
 <body>
@@ -141,6 +161,9 @@
                 </li>
                 <li class="nav-item" onclick="switchTab('reporting', this)">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg> Reporting
+                </li>
+                <li class="nav-item" onclick="switchTab('subject-reports', this)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path></svg> Subject Reports
                 </li>
             </ul>
             <div class="logout-btn-sidebar" onclick="logout()">
@@ -208,13 +231,19 @@
                     <div style="display: flex; flex-direction: column; gap: 20px;">
                         <!-- Alerts -->
                         <div class="card">
-                            <div class="card-title">Alerts</div>
-                            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 12px; display: flex; gap: 12px; align-items: flex-start;">
+                            <div class="card-title">System Alerts</div>
+                            
+                            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start;">
                                 <div style="color: #ef4444; margin-top:2px;">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                                 </div>
-                                <div style="color: #991b1b; font-size: 13px;">Alert: CO Attainment below 50% - Course CS101 (Outcome CO4)</div>
+                                <div>
+                                    <div style="color: #991b1b; font-size: 13px; font-weight:600;">High Risk Subject Detected</div>
+                                    <div style="color: #b91c1c; font-size: 12px; margin-top:4px;"><strong>Data Mining (CS3102)</strong> - Overall Feedback Score: 72%. Immediate review required for CO Attainment.</div>
+                                </div>
                             </div>
+
+                            <button class="btn btn-block" style="font-size:12px; padding:8px;" onclick="switchTab('alerts', document.querySelectorAll('.nav-item')[5])">View All Alerts</button>
                         </div>
 
                         <!-- Operations -->
@@ -227,14 +256,311 @@
                 </div>
             </div>
 
-            <!-- FORMS & QUESTIONS (Placeholder for functionality) -->
+            <!-- FORMS & QUESTIONS -->
             <div id="forms-view" class="section-view">
-                <div class="card"><div class="card-title">Forms & Questions</div><p>Manage all your feedback forms and question banks here.</p></div>
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-title">Import Feedback Form</div>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">Drag and drop a PDF file or provide a Google Form link to automatically import feedback questions into the system.</p>
+                    
+                    <div style="border: 2px dashed #cbd5e1; border-radius: 8px; padding: 40px; text-align: center; background: #f8fafc; cursor: pointer; transition: 0.2s;" onmouseover="this.style.borderColor='var(--primary)'; this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#cbd5e1'; this.style.background='#f8fafc';">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--primary); margin-bottom:12px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <h3 style="margin:0 0 8px 0; color:var(--text-main); font-size:15px;">Drag & Drop your PDF file here</h3>
+                        <p style="margin:0 0 16px 0; color:var(--text-muted); font-size:12px;">or click to browse from your computer</p>
+                        <button class="btn btn-primary" style="padding:8px 24px; pointer-events:none;">Browse Files</button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; margin: 20px 0;">
+                        <div style="flex:1; height:1px; background:var(--border);"></div>
+                        <div style="padding:0 12px; color:var(--text-muted); font-size:12px; font-weight:500;">OR</div>
+                        <div style="flex:1; height:1px; background:var(--border);"></div>
+                    </div>
+
+                    <div style="display:flex; gap:12px;">
+                        <input type="text" placeholder="Paste Google Form URL here..." style="flex:1; padding:10px 16px; border:1px solid var(--border); border-radius:6px; font-size:13px; font-family:'Poppins', sans-serif; outline:none;">
+                        <button class="btn btn-primary" style="padding:10px 24px;">Import URL</button>
+                    </div>
+                </div>
             </div>
 
-            <!-- MAPPING (Placeholder for functionality) -->
+            <!-- MAPPING MODULE -->
             <div id="mapping-view" class="section-view">
-                <div class="card"><div class="card-title">Mapping</div><p>Map Questions to Course Outcomes (COs) here.</p></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:20px; color:var(--primary-dark);">Course Outcome (CO) Mapping Management</h2>
+                        <p style="margin:4px 0 0 0; font-size:13px; color:var(--text-muted);">Manage mapping between Subjects, Faculty, COs, POs, and Feedback Parameters.</p>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <button class="btn" style="display:flex; align-items:center; gap:8px;" onclick="alert('Exporting CO Mapping Sheet PDF...')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> PDF</button>
+                        <button class="btn" style="display:flex; align-items:center; gap:8px; color:#16a34a; border-color:#16a34a;" onclick="alert('Exporting CO-PO Matrix Excel...')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><line x1="10" y1="9" x2="14" y2="9"></line></svg> Excel</button>
+                    </div>
+                </div>
+
+                <!-- 1. Dashboard Stats -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin-bottom:20px;">
+                    <div class="stat-card"><div class="val">8</div><div class="lbl">Total Departments</div></div>
+                    <div class="stat-card"><div class="val">42</div><div class="lbl">Total Subjects</div></div>
+                    <div class="stat-card"><div class="val">36</div><div class="lbl">Faculty Assigned</div></div>
+                    <div class="stat-card"><div class="val">215</div><div class="lbl">COs Created</div></div>
+                    <div class="stat-card"><div class="val">38</div><div class="lbl">Active Mappings</div></div>
+                    <div class="stat-card"><div class="val" style="color:#ca8a04;">4</div><div class="lbl">Pending Approvals</div></div>
+                    <div class="stat-card"><div class="val" style="color:#16a34a;">12</div><div class="lbl">Recently Updated</div></div>
+                </div>
+
+                <!-- 2. Dept & Subject Selection Context -->
+                <div class="card" style="margin-bottom:20px; padding:16px;">
+                    <div class="card-title" style="margin-bottom:12px; font-size:13px; color:var(--text-muted); text-transform:uppercase;">Context Selection</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Academic Year</label>
+                            <select class="form-select"><option>2023-2024</option><option selected>2024-2025</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Semester</label>
+                            <select class="form-select"><option>Odd Semester</option><option selected>Even Semester</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Department</label>
+                            <select class="form-select"><option selected>Computer Science (CSE)</option><option>Electrical (EE)</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Subject</label>
+                            <select class="form-select"><option selected>CS3104 - Compiler Design</option><option>CS3102 - Deep Learning</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Faculty Assigned</label>
+                            <select class="form-select"><option selected>Dr. Smith (ID: 2)</option><option>Prof. John Doe</option></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mapping Sub-Navigation -->
+                <div style="display:flex; gap:12px; border-bottom:1px solid var(--border); margin-bottom:20px; overflow-x:auto;">
+                    <div class="m-tab active" onclick="switchMappingTab('co-create', this)">Create COs</div>
+                    <div class="m-tab" onclick="switchMappingTab('q-map', this)">Feedback Question Mapping</div>
+                    <div class="m-tab" onclick="switchMappingTab('po-map', this)">CO-PO Mapping</div>
+                    <div class="m-tab" onclick="switchMappingTab('fac-map', this)">Faculty Subject Mapping</div>
+                    <div class="m-tab" onclick="switchMappingTab('audit-appr', this)">Approval & Audit Log</div>
+                </div>
+
+                <!-- 3. Create COs View -->
+                <div id="co-create-view" class="m-view active">
+                    <div class="card" style="padding:0;">
+                        <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">
+                            Course Outcomes (CS3104 - Compiler Design)
+                            <button class="btn btn-primary" style="font-size:12px; padding:6px 12px;">+ Add New CO</button>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>Code</th><th>Description</th><th>Bloom's Taxonomy</th><th>Target (%)</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight:600; color:var(--primary);">CO1</td>
+                                        <td>Understand the fundamental principles of compiler design.</td>
+                                        <td><span class="badge badge-draft" style="background:#e0e7ff; color:#3730a3;">Understand (L2)</span></td>
+                                        <td>80%</td>
+                                        <td><button class="btn" style="padding:4px 8px; font-size:11px;">Edit</button> <button class="btn" style="padding:4px 8px; font-size:11px; color:#ef4444;">Del</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:600; color:var(--primary);">CO2</td>
+                                        <td>Apply lexical analysis techniques and generate tokens.</td>
+                                        <td><span class="badge badge-draft" style="background:#dbeafe; color:#1e40af;">Apply (L3)</span></td>
+                                        <td>75%</td>
+                                        <td><button class="btn" style="padding:4px 8px; font-size:11px;">Edit</button> <button class="btn" style="padding:4px 8px; font-size:11px; color:#ef4444;">Del</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight:600; color:var(--primary);">CO3</td>
+                                        <td>Design and construct parsers for different grammars.</td>
+                                        <td><span class="badge badge-draft" style="background:#ffedd5; color:#9a3412;">Create (L6)</span></td>
+                                        <td>70%</td>
+                                        <td><button class="btn" style="padding:4px 8px; font-size:11px;">Edit</button> <button class="btn" style="padding:4px 8px; font-size:11px; color:#ef4444;">Del</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Feedback Question Mapping View -->
+                <div id="q-map-view" class="m-view">
+                    <div class="card" style="padding:0;">
+                        <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">
+                            Map Feedback Questions to COs
+                            <button class="btn btn-primary" style="font-size:12px; padding:6px 12px;">Save Mapping</button>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr><th style="width:50%;">Feedback Question</th><th>Linked CO(s)</th><th>Weightage</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-size:12px; line-height:1.4;">"Was the faculty able to explain lexical analysis tools (Lex/Flex) clearly?"</td>
+                                        <td>
+                                            <div style="display:flex; gap:6px;">
+                                                <span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">CO2</span>
+                                                <button class="btn" style="padding:2px 6px; font-size:10px;">+ Add</button>
+                                            </div>
+                                        </td>
+                                        <td><input type="number" value="100" style="width:60px; padding:4px; font-size:12px; border:1px solid var(--border); border-radius:4px;"> %</td>
+                                        <td><span class="badge badge-approved">Mapped</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:12px; line-height:1.4;">"Did the practical sessions help in designing ASTs and Parsers?"</td>
+                                        <td>
+                                            <div style="display:flex; gap:6px;">
+                                                <span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">CO3</span>
+                                                <span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">CO4</span>
+                                                <button class="btn" style="padding:2px 6px; font-size:10px;">+ Add</button>
+                                            </div>
+                                        </td>
+                                        <td><input type="number" value="50" style="width:60px; padding:4px; font-size:12px; border:1px solid var(--border); border-radius:4px;"> % (each)</td>
+                                        <td><span class="badge badge-approved">Mapped</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:12px; line-height:1.4;">"How relevant was the course material to industry standards?"</td>
+                                        <td>
+                                            <button class="btn" style="padding:2px 6px; font-size:10px; border-style:dashed;">Select CO</button>
+                                        </td>
+                                        <td><input type="number" placeholder="0" style="width:60px; padding:4px; font-size:12px; border:1px solid var(--border); border-radius:4px;"> %</td>
+                                        <td><span class="badge badge-pending">Pending</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. CO-PO Matrix View -->
+                <div id="po-map-view" class="m-view">
+                    <div class="card" style="padding:0;">
+                        <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">
+                            CO to PO Mapping Matrix
+                            <div style="font-size:12px; font-weight:400; color:var(--text-muted);">Correlation Level: 1 = Low, 2 = Medium, 3 = High. Leave blank if not mapped.</div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table style="text-align:center;">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:left;">Course Outcome</th>
+                                        <th title="Engineering Knowledge">PO1</th><th title="Problem Analysis">PO2</th><th title="Design/Dev of Solutions">PO3</th>
+                                        <th>PO4</th><th>PO5</th><th>PO6</th><th>PO7</th><th>PO8</th><th>PO9</th><th>PO10</th><th>PO11</th><th>PO12</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align:left; font-weight:600; font-size:12px;">CO1 - Understand principles...</td>
+                                        <td><input type="text" value="3" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="2" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="1" style="width:24px; text-align:center; padding:4px;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:left; font-weight:600; font-size:12px;">CO2 - Apply lexical tech...</td>
+                                        <td><input type="text" value="2" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="3" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="2" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="1" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="3" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                        <td><input type="text" value="" style="width:24px; text-align:center; padding:4px;"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="padding:16px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+                            <button class="btn btn-primary" style="font-size:12px;">Save Matrix</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Faculty Subject Mapping View -->
+                <div id="fac-map-view" class="m-view">
+                    <div class="card" style="padding:0;">
+                        <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">
+                            Faculty Assignment
+                            <button class="btn btn-primary" style="font-size:12px; padding:6px 12px;">+ Assign Faculty</button>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>Faculty Name</th><th>Subject</th><th>Semester</th><th>Section</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><div style="display:flex; align-items:center; gap:8px;"><div style="width:24px; height:24px; background:#e2e8f0; border-radius:50%; text-align:center; line-height:24px; font-size:10px; font-weight:bold;">S</div> Dr. Smith</div></td>
+                                        <td>CS3104 - Compiler Design</td>
+                                        <td>Even (6th)</td>
+                                        <td>CSE-A, CSE-B</td>
+                                        <td><button class="btn" style="padding:4px 8px; font-size:11px;">Edit</button> <button class="btn" style="padding:4px 8px; font-size:11px; color:#ef4444;">Remove</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div style="display:flex; align-items:center; gap:8px;"><div style="width:24px; height:24px; background:#e2e8f0; border-radius:50%; text-align:center; line-height:24px; font-size:10px; font-weight:bold;">J</div> Prof. John Doe</div></td>
+                                        <td>CS3102 - Deep Learning</td>
+                                        <td>Even (6th)</td>
+                                        <td>CSE-A</td>
+                                        <td><button class="btn" style="padding:4px 8px; font-size:11px;">Edit</button> <button class="btn" style="padding:4px 8px; font-size:11px; color:#ef4444;">Remove</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. Approval & Audit View -->
+                <div id="audit-appr-view" class="m-view">
+                    <div class="grid-layout">
+                        <div class="card" style="padding:0;">
+                            <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">Pending Approvals</div>
+                            <div style="padding:0 20px 20px;">
+                                <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <div style="font-weight:600; font-size:13px; color:var(--text-main);">CS3104 Mapping Updates</div>
+                                        <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Submitted by HOD (CSE) • 2 hours ago</div>
+                                    </div>
+                                    <div style="display:flex; gap:8px;">
+                                        <button class="btn" style="color:#ef4444; border-color:#fecaca; padding:6px 12px;">Reject</button>
+                                        <button class="btn btn-primary" style="background:#16a34a; border-color:#16a34a; padding:6px 12px;">Approve</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card" style="padding:0;">
+                            <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">Audit Log</div>
+                            <ul style="list-style:none; padding:0 20px 20px; margin:0; display:flex; flex-direction:column; gap:16px;">
+                                <li style="display:flex; gap:12px; align-items:flex-start;">
+                                    <div style="margin-top:2px; color:#3b82f6;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></div>
+                                    <div>
+                                        <div style="font-size:12px; color:var(--text-main);"><strong>Dr. Smith</strong> modified <strong>CO-PO Matrix</strong> for CS3104</div>
+                                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Oct 24, 2024 • 10:45 AM</div>
+                                    </div>
+                                </li>
+                                <li style="display:flex; gap:12px; align-items:flex-start;">
+                                    <div style="margin-top:2px; color:#16a34a;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                                    <div>
+                                        <div style="font-size:12px; color:var(--text-main);"><strong>System Admin</strong> approved mapping for CS3102</div>
+                                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Oct 23, 2024 • 04:30 PM</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- CYCLES (Placeholder for functionality) -->
@@ -242,19 +568,261 @@
                 <div class="card"><div class="card-title">Cycles</div><p>Manage Active and Archived Feedback Cycles.</p></div>
             </div>
 
-            <!-- MONITORING (Placeholder for functionality) -->
+            <!-- MONITORING -->
             <div id="monitoring-view" class="section-view">
-                <div class="card"><div class="card-title">Monitoring</div><p>Detailed live tracking of feedback completion.</p></div>
+                <div class="card" style="padding:0; height: 100%;">
+                    <div class="card-title" style="padding:20px 20px 0 20px; margin-bottom:16px;">
+                        Subject-wise Submission Tracking
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table id="admin-subject-tracking-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Name</th>
+                                    <th>Total Enrolled</th>
+                                    <th>Submitted Count</th>
+                                    <th>Pending Count</th>
+                                    <th>Completion Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" style="text-align:center;">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <!-- ALERTS (Placeholder for functionality) -->
+            <!-- ALERTS -->
             <div id="alerts-view" class="section-view">
-                <div class="card"><div class="card-title">Alerts</div><p>View all system alerts and warnings.</p></div>
+                <div class="card">
+                    <div class="card-title">High Risk Subjects & Alerts</div>
+                    <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">The following subjects have fallen below the acceptable threshold (80%) for either CO Attainment or Teaching Learning feedback. Administrative review is strictly required.</p>
+                    
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                        <!-- Alert Item 1 -->
+                        <div style="background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 4px; padding: 16px; display: flex; justify-content:space-between; align-items: center; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                            <div style="display:flex; gap:16px; align-items:center;">
+                                <div style="background:#fee2e2; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#ef4444;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                </div>
+                                <div>
+                                    <div style="color:#991b1b; font-weight:600; font-size:15px; margin-bottom:2px;">Data Mining (CS3102)</div>
+                                    <div style="color:#7f1d1d; font-size:13px;">Critical Flag: Overall score dropped to <strong>72%</strong>. CO Satisfaction is dangerously low (2.1 / 3.0).</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" style="background:#ef4444; border:none;">Schedule Review</button>
+                        </div>
+                        
+                        <!-- Alert Item 2 -->
+                        <div style="background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 4px; padding: 16px; display: flex; justify-content:space-between; align-items: center; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                            <div style="display:flex; gap:16px; align-items:center;">
+                                <div style="background:#fef3c7; width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#f59e0b;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                </div>
+                                <div>
+                                    <div style="color:#92400e; font-weight:600; font-size:15px; margin-bottom:2px;">Advanced Algorithms (CS4101)</div>
+                                    <div style="color:#78350f; font-size:13px;">Warning: Curricular Gap score indicates missing prerequisites. Overall Score: <strong>78%</strong>.</div>
+                                </div>
+                            </div>
+                            <button class="btn" style="color:#b45309; border-color:#fcd34d; background:#fffbeb;">Send Notice to Faculty</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- REPORTING (Placeholder for functionality) -->
+            <!-- REPORTING -->
             <div id="reporting-view" class="section-view">
-                <div class="card"><div class="card-title">Reporting</div><p>Download NBA/NAAC compliance reports and exports.</p></div>
+                <div class="card">
+                    <div class="card-title">Reporting & Exports</div>
+                    <p style="color:var(--text-muted); font-size:13px;">Download comprehensive NBA/NAAC compliance reports. These reports contain aggregated data for all subjects, including field analysis and submission tracking.</p>
+                    
+                    <div style="margin-top: 24px; border: 1px solid var(--border); border-radius: 8px; padding: 20px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc;">
+                        <div>
+                            <h3 style="margin:0 0 4px 0; color:var(--text-main); font-size:15px;">Comprehensive Subject Summary Report</h3>
+                            <p style="margin:0; color:var(--text-muted); font-size:12px;">Includes CO Attainment, Teaching Learning, Curricular Gap, and Submission Compliance.</p>
+                        </div>
+                        <button onclick="downloadAdminSummaryPDF()" style="padding:10px 20px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                            Download PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-title">Export Data to Excel</div>
+                    <p style="color:var(--text-muted); font-size:13px;">Export complete or filtered SQLite database records into Excel (.xlsx) format with properly separated sheets.</p>
+                    
+                    <div style="margin-top: 16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid var(--border);">
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Export Type</label>
+                            <select id="excel-export-type" class="form-select" onchange="toggleExcelFilters()">
+                                <option value="complete">Complete Database Report</option>
+                                <option value="subject">Subject-wise Report</option>
+                                <option value="faculty">Faculty-wise Report</option>
+                            </select>
+                        </div>
+                        <div id="excel-subject-filter" style="display:none;">
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Subject Name / Code</label>
+                            <input type="text" id="excel-subject-input" class="form-select" placeholder="e.g. CS301 or Data Mining">
+                        </div>
+                        <div id="excel-faculty-filter" style="display:none;">
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Faculty Name</label>
+                            <input type="text" id="excel-faculty-input" class="form-select" placeholder="e.g. Dr. Smith">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                        <button onclick="downloadExcelReport()" style="padding:10px 20px; background:#16a34a; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><line x1="10" y1="9" x2="14" y2="9"></line></svg>
+                            Download Excel Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBJECT REPORTS -->
+            <div id="subject-reports-view" class="section-view">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 style="margin:0; font-size:20px; color:var(--primary-dark);">Subject-wise Faculty Report Management</h2>
+                        <p style="margin:4px 0 0 0; font-size:13px; color:var(--text-muted);">Generate, view, and export comprehensive feedback reports for individual subjects.</p>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <button class="btn" style="display:flex; align-items:center; gap:8px;" onclick="alert('Exporting Bulk PDFs for current selection...')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> Bulk Download PDF</button>
+                        <button class="btn" style="display:flex; align-items:center; gap:8px; color:#16a34a; border-color:#16a34a;" onclick="alert('Exporting Bulk Excel...')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><line x1="10" y1="9" x2="14" y2="9"></line></svg> Export Summary Excel</button>
+                    </div>
+                </div>
+
+                <!-- 1. Subject Report Dashboard -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px;">
+                    <div class="stat-card"><div class="val">8</div><div class="lbl">Total Departments</div></div>
+                    <div class="stat-card"><div class="val">42</div><div class="lbl">Total Subjects</div></div>
+                    <div class="stat-card"><div class="val">36</div><div class="lbl">Faculty Assigned</div></div>
+                    <div class="stat-card"><div class="val" style="color:#16a34a;">28</div><div class="lbl">Reports Generated</div></div>
+                    <div class="stat-card"><div class="val" style="color:#ca8a04;">14</div><div class="lbl">Pending Generation</div></div>
+                    <div class="stat-card"><div class="val" style="color:#3b82f6;">12</div><div class="lbl">Recently Downloaded</div></div>
+                </div>
+
+                <!-- 2. Filters -->
+                <div class="card" style="margin-bottom:20px; padding:16px;">
+                    <div class="card-title" style="margin-bottom:12px; font-size:13px; color:var(--text-muted); text-transform:uppercase;">Filter Reports</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Academic Year</label>
+                            <select class="form-select"><option>2023-2024</option><option selected>2024-2025</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Semester</label>
+                            <select class="form-select"><option>Odd Semester</option><option selected>Even Semester</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Department</label>
+                            <select class="form-select"><option selected>All Departments</option><option>Computer Science (CSE)</option><option>Electrical (EE)</option></select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Subject Name / Code</label>
+                            <input type="text" class="form-select" placeholder="Search subject...">
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:600; color:var(--text-main); margin-bottom:4px; display:block;">Faculty Name</label>
+                            <input type="text" class="form-select" placeholder="Search faculty...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Subject-wise Faculty List Table -->
+                <div class="card" style="padding:0;">
+                    <div class="card-title" style="padding:20px 20px 0; margin-bottom:16px;">
+                        Available Subject Reports
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="min-width: 900px;">
+                            <thead>
+                                <tr>
+                                    <th>Subject & Code</th>
+                                    <th>Faculty Name</th>
+                                    <th>Dept & Sem</th>
+                                    <th>Submissions</th>
+                                    <th>CO Attainment</th>
+                                    <th>Report Status</th>
+                                    <th>Last Updated</th>
+                                    <th style="text-align:center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600; color:var(--text-main);">Database Management System</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">CS301</div>
+                                    </td>
+                                    <td>Dr. Rajesh Kumar</td>
+                                    <td>CSE • Sem 5</td>
+                                    <td><strong>110/120</strong></td>
+                                    <td><span class="badge badge-approved" style="background:#dcfce7; color:#16a34a;">High (85%)</span></td>
+                                    <td><span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">Generated</span></td>
+                                    <td style="font-size:11px;">Oct 20, 2024</td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-primary" style="font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:6px;" onclick="downloadSingleSubjectReport('CS301', 'Database Management System', 'Dr. Rajesh Kumar', 'CSE')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> PDF
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600; color:var(--text-main);">Compiler Design</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">CS3104</div>
+                                    </td>
+                                    <td>Dr. Smith</td>
+                                    <td>CSE • Sem 6</td>
+                                    <td><strong>95/100</strong></td>
+                                    <td><span class="badge badge-pending" style="background:#fef9c3; color:#ca8a04;">Moderate (72%)</span></td>
+                                    <td><span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">Generated</span></td>
+                                    <td style="font-size:11px;">Oct 21, 2024</td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-primary" style="font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:6px;" onclick="downloadSingleSubjectReport('CS3104', 'Compiler Design', 'Dr. Smith', 'CSE')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> PDF
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600; color:var(--text-main);">Data Mining</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">CS3102</div>
+                                    </td>
+                                    <td>Prof. John Doe</td>
+                                    <td>CSE • Sem 6</td>
+                                    <td><strong>40/120</strong></td>
+                                    <td><span class="badge badge-rejected" style="background:#fee2e2; color:#dc2626;">Low (65%)</span></td>
+                                    <td><span class="badge badge-pending" style="background:#f1f5f9; color:#475569;">Auto-generating...</span></td>
+                                    <td style="font-size:11px;">Just now</td>
+                                    <td style="text-align:center;">
+                                        <button class="btn" style="font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:6px; opacity:0.5; pointer-events:none;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> PDF
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600; color:var(--text-main);">Power Systems</div>
+                                        <div style="font-size:11px; color:var(--text-muted);">EE401</div>
+                                    </td>
+                                    <td>Dr. Alan Watts</td>
+                                    <td>EE • Sem 7</td>
+                                    <td><strong>88/90</strong></td>
+                                    <td><span class="badge badge-approved" style="background:#dcfce7; color:#16a34a;">High (88%)</span></td>
+                                    <td><span class="badge badge-approved" style="background:#e0e7ff; color:#3730a3;">Generated</span></td>
+                                    <td style="font-size:11px;">Oct 19, 2024</td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-primary" style="font-size:11px; padding:6px 12px; display:inline-flex; align-items:center; gap:6px;" onclick="downloadSingleSubjectReport('EE401', 'Power Systems', 'Dr. Alan Watts', 'EE')">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg> PDF
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -321,6 +889,350 @@
         if (!userStr) window.location.href = '/index.html';
         const user = JSON.parse(userStr);
         if (user.role !== 'admin') window.location.href = '/index.html';
+
+        async function loadAdminMonitoring() {
+            try {
+                const res = await fetch(`/api/admin/submissions`); 
+                const data = await res.json();
+                const allSubmissions = data.submissions;
+
+                const subjectsMap = {};
+                allSubmissions.forEach(sub => {
+                    if (!subjectsMap[sub.subject_name]) {
+                        subjectsMap[sub.subject_name] = { total: 0, submitted: 0, pending: 0 };
+                    }
+                    subjectsMap[sub.subject_name].total++;
+                    
+                    if (sub.status === 'Submitted') {
+                        subjectsMap[sub.subject_name].submitted++;
+                    } else {
+                        subjectsMap[sub.subject_name].pending++;
+                    }
+                });
+
+                const subjectTbody = document.querySelector('#admin-subject-tracking-table tbody');
+                subjectTbody.innerHTML = '';
+                Object.keys(subjectsMap).forEach(subjName => {
+                    const s = subjectsMap[subjName];
+                    const comp = s.total > 0 ? Math.round((s.submitted / s.total) * 100) : 0;
+                    subjectTbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:500;">${subjName}</td>
+                            <td>${Math.ceil(s.total/3)}</td>
+                            <td style="color:#16a34a; font-weight:600;">${s.submitted}</td>
+                            <td style="color:#ca8a04; font-weight:600;">${s.pending}</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="flex:1; height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden;">
+                                        <div style="width:${comp}%; height:100%; background:var(--primary);"></div>
+                                    </div>
+                                    <span>${comp}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch(e) {
+                console.error("Error loading admin monitoring data", e);
+            }
+        }
+        
+        loadAdminMonitoring();
+
+        function downloadAdminSummaryPDF() {
+            const printWindow = window.open('', '_blank');
+            let html = `
+            <html><head><title>Admin Summary Report</title>
+            <style>
+                body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; margin: 40px; }
+                h1 { color: #1e3a8a; text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 30px; }
+                h2 { color: #2563eb; margin-top: 30px; font-size:18px; }
+                table { border-collapse: collapse; width: 100%; margin-top: 10px; margin-bottom: 30px; font-size:14px; }
+                th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; }
+                th { background-color: #f8fafc; color: #1e293b; font-weight: 600; }
+                .highlight { font-weight: bold; color: #16a34a; }
+                .warning { font-weight: bold; color: #dc2626; }
+            </style>
+            </head><body>
+                <h1>University ERP - Comprehensive Feedback Analysis</h1>
+                <p><strong>Date Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                <p><strong>Cycle:</strong> Fall 2024</p>
+                <p>This document contains the aggregated academic monitoring and compliance data across all active subjects for NAAC/NBA auditing purposes.</p>
+
+                <h2>1. Feedback Analysis by Field</h2>
+                <table>
+                    <tr><th>Subject Name</th><th>CO Satisfaction (3.0)</th><th>Teaching Learning (5.0)</th><th>Curricular Gap (5.0)</th><th>Overall Score</th></tr>
+                    <tr><td>Compiler Design</td><td>2.8</td><td>4.6</td><td>4.2</td><td class="highlight">91%</td></tr>
+                    <tr><td>Deep Learning</td><td>2.5</td><td>4.1</td><td>3.8</td><td class="highlight">85%</td></tr>
+                    <tr><td>Data Mining</td><td>2.1</td><td>3.5</td><td>3.1</td><td class="warning">72% (Review Required)</td></tr>
+                    <tr><td>Entrepreneurship Dev</td><td>2.6</td><td>4.2</td><td>4.0</td><td class="highlight">88%</td></tr>
+                    <tr><td>Internet and Web Tech</td><td>2.7</td><td>4.4</td><td>4.3</td><td class="highlight">89%</td></tr>
+                    <tr><td>Industrial Safety Eng</td><td>2.9</td><td>4.8</td><td>4.6</td><td class="highlight">95%</td></tr>
+                </table>
+
+                <h2>2. Subject-wise Submission Compliance</h2>
+                <table>
+                    <tr><th>Subject Name</th><th>Total Enrolled</th><th>Submitted</th><th>Pending</th><th>Completion %</th></tr>
+            `;
+            
+            // Pull the live stats from the tracking table
+            const subjectTbodyRows = document.querySelectorAll('#admin-subject-tracking-table tbody tr');
+            subjectTbodyRows.forEach(row => {
+                if(row.children.length === 5 && !row.innerText.includes('Loading')) {
+                    html += `<tr>
+                        <td>${row.children[0].innerText}</td>
+                        <td>${row.children[1].innerText}</td>
+                        <td>${row.children[2].innerText}</td>
+                        <td>${row.children[3].innerText}</td>
+                        <td>${row.children[4].innerText}</td>
+                    </tr>`;
+                }
+            });
+
+            html += `
+                </table>
+                
+                <div style="margin-top: 50px; text-align: center; color: #64748b; font-size: 12px; border-top:1px solid #ddd; padding-top:20px;">
+                    <p>Generated securely via Administrator Portal</p>
+                    <p>Note: All individual student data has been aggregated and anonymized.</p>
+                </div>
+                <script>window.onload = function() { window.print(); }</sc` + `ript>
+            </body></html>
+            `;
+            
+            printWindow.document.write(html);
+            printWindow.document.close();
+        }
+
+        function downloadSingleSubjectReport(subjectCode, subjectName, facultyName, department) {
+            const printWindow = window.open('', '_blank');
+            let html = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Subject Report - ${subjectCode}</title>
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+                    body { font-family: 'Inter', sans-serif; color: #1e293b; margin: 0; padding: 40px; background: #fff; }
+                    .header { text-align: center; border-bottom: 3px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px; }
+                    .header img { height: 60px; margin-bottom: 10px; }
+                    .header h1 { margin: 0; font-size: 24px; color: #1e3a8a; text-transform: uppercase; letter-spacing: 1px; }
+                    .header h2 { margin: 5px 0 0 0; font-size: 16px; color: #475569; font-weight: 500; }
+                    
+                    .section { margin-bottom: 40px; page-break-inside: avoid; }
+                    .section-title { font-size: 18px; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 20px; text-transform: uppercase; font-weight: 600; }
+                    
+                    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+                    .info-item { background: #f8fafc; padding: 12px 16px; border-radius: 6px; border: 1px solid #e2e8f0; }
+                    .info-label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+                    .info-value { font-size: 14px; color: #0f172a; font-weight: 600; }
+
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+                    th, td { border: 1px solid #cbd5e1; padding: 12px; text-align: left; }
+                    th { background: #f1f5f9; color: #334155; font-weight: 600; }
+                    
+                    .bar-chart-container { margin: 20px 0; }
+                    .bar-row { display: flex; align-items: center; margin-bottom: 12px; }
+                    .bar-label { width: 80px; font-weight: 600; font-size: 13px; }
+                    .bar-track { flex: 1; height: 24px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin: 0 15px; position: relative; }
+                    .bar-fill { height: 100%; background: #2563eb; display: flex; align-items: center; padding-left: 10px; color: white; font-size: 11px; font-weight: bold; }
+                    .bar-target { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; z-index: 10; }
+                    .bar-value { width: 50px; text-align: right; font-weight: 600; font-size: 13px; }
+                    
+                    .score-card { text-align: center; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; }
+                    .score-value { font-size: 32px; font-weight: 700; color: #16a34a; margin: 10px 0; }
+                    .score-label { font-size: 14px; color: #475569; font-weight: 500; }
+                    .score-remark { display: inline-block; padding: 4px 12px; background: #dcfce7; color: #166534; border-radius: 99px; font-size: 12px; font-weight: 600; margin-top: 10px; }
+
+                    @media print {
+                        body { padding: 0; }
+                        button { display: none; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>Detailed Subject Evaluation Report</h1>
+                    <h2>Academic Year: 2024-2025 | Even Semester</h2>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Section A: Subject & Faculty Information</div>
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">Subject Name</div><div class="info-value">${subjectName}</div></div>
+                        <div class="info-item"><div class="info-label">Subject Code</div><div class="info-value">${subjectCode}</div></div>
+                        <div class="info-item"><div class="info-label">Faculty Name</div><div class="info-value">${facultyName}</div></div>
+                        <div class="info-item"><div class="info-label">Department</div><div class="info-value">${department}</div></div>
+                        <div class="info-item"><div class="info-label">Total Students Enrolled</div><div class="info-value">120</div></div>
+                        <div class="info-item"><div class="info-label">Feedback Responses</div><div class="info-value">110 (91.6%)</div></div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Section B: Course Outcome (CO) Attainment</div>
+                    <p style="font-size:13px; color:#475569; margin-bottom:20px;">The target attainment level is set at 75% for all Course Outcomes.</p>
+                    <div class="bar-chart-container">
+                        <!-- CO1 -->
+                        <div class="bar-row">
+                            <div class="bar-label">CO 1</div>
+                            <div class="bar-track">
+                                <div class="bar-target" style="left: 75%;"></div>
+                                <div class="bar-fill" style="width: 82%; background: #16a34a;">82%</div>
+                            </div>
+                            <div class="bar-value">82%</div>
+                        </div>
+                        <!-- CO2 -->
+                        <div class="bar-row">
+                            <div class="bar-label">CO 2</div>
+                            <div class="bar-track">
+                                <div class="bar-target" style="left: 75%;"></div>
+                                <div class="bar-fill" style="width: 88%; background: #16a34a;">88%</div>
+                            </div>
+                            <div class="bar-value">88%</div>
+                        </div>
+                        <!-- CO3 -->
+                        <div class="bar-row">
+                            <div class="bar-label">CO 3</div>
+                            <div class="bar-track">
+                                <div class="bar-target" style="left: 75%;"></div>
+                                <div class="bar-fill" style="width: 71%; background: #f59e0b;">71%</div>
+                            </div>
+                            <div class="bar-value">71%</div>
+                        </div>
+                        <!-- CO4 -->
+                        <div class="bar-row">
+                            <div class="bar-label">CO 4</div>
+                            <div class="bar-track">
+                                <div class="bar-target" style="left: 75%;"></div>
+                                <div class="bar-fill" style="width: 65%; background: #ef4444;">65%</div>
+                            </div>
+                            <div class="bar-value">65%</div>
+                        </div>
+                        <!-- CO5 -->
+                        <div class="bar-row">
+                            <div class="bar-label">CO 5</div>
+                            <div class="bar-track">
+                                <div class="bar-target" style="left: 75%;"></div>
+                                <div class="bar-fill" style="width: 90%; background: #16a34a;">90%</div>
+                            </div>
+                            <div class="bar-value">90%</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; color: #64748b; border-left: 3px solid #ef4444; padding-left: 10px; margin-top: 15px;">
+                        <strong>Weak CO Identification:</strong> CO4 falls significantly below the 75% target threshold. Recommended action: Incorporate additional tutorial sessions focusing on CO4 topics.
+                    </div>
+                </div>
+
+                <div class="section" style="page-break-before: always;">
+                    <div class="section-title">Section C: Faculty Performance Summary</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                        <div class="score-card">
+                            <div class="score-label">Overall Performance Index</div>
+                            <div class="score-value">8.4 / 10</div>
+                            <div class="score-remark">Excellent</div>
+                        </div>
+                        <div>
+                            <table>
+                                <tr><th>Parameter</th><th>Score (Out of 10)</th></tr>
+                                <tr><td>Teaching Effectiveness</td><td>8.6</td></tr>
+                                <tr><td>Communication Clarity</td><td>8.2</td></tr>
+                                <tr><td>Subject Knowledge</td><td>9.1</td></tr>
+                                <tr><td>Student Satisfaction</td><td>8.0</td></tr>
+                                <tr><td>Doubt Resolution</td><td>8.1</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Section D: Subject-wise Feedback Analysis</div>
+                    <table>
+                        <thead>
+                            <tr><th>Q#</th><th>Feedback Parameter</th><th>Average Rating (1-5)</th><th>Feedback Summary</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Q1</td><td>Punctuality and regularity of classes</td><td>4.5</td><td>Highly punctual</td></tr>
+                            <tr><td>Q2</td><td>Clarity in explaining concepts</td><td>4.2</td><td>Good clarity</td></tr>
+                            <tr><td>Q3</td><td>Use of innovative teaching methods (ICT/Presentations)</td><td>3.8</td><td>Needs Improvement</td></tr>
+                            <tr><td>Q4</td><td>Availability outside class hours for guidance</td><td>4.3</td><td>Very accessible</td></tr>
+                            <tr><td>Q5</td><td>Fairness in evaluating assignments and exams</td><td>4.6</td><td>Highly objective</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; margin-top: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #1e3a8a; font-size: 14px;">Qualitative Feedback Summary</h4>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: #334155;">
+                            <li><strong>Strengths:</strong> Strong theoretical knowledge, excellent evaluation speed, helpful in doubt clearing.</li>
+                            <li><strong>Areas for Improvement:</strong> Request for more practical examples and modern ICT usage.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Section E: CO-PO Mapping Summary</div>
+                    <p style="font-size:13px; color:#475569; margin-bottom:15px;">Contribution level: 1 = Low, 2 = Medium, 3 = High.</p>
+                    <table style="text-align: center;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">CO</th>
+                                <th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th><th>PO6</th><th>PO12</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td style="text-align:left; font-weight:600;">CO1</td><td>3</td><td>2</td><td>-</td><td>-</td><td>1</td><td>-</td><td>1</td></tr>
+                            <tr><td style="text-align:left; font-weight:600;">CO2</td><td>2</td><td>3</td><td>2</td><td>1</td><td>-</td><td>-</td><td>1</td></tr>
+                            <tr><td style="text-align:left; font-weight:600;">CO3</td><td>1</td><td>2</td><td>3</td><td>2</td><td>2</td><td>1</td><td>2</td></tr>
+                            <tr><td style="text-align:left; font-weight:600;">CO4</td><td>2</td><td>3</td><td>3</td><td>2</td><td>-</td><td>-</td><td>1</td></tr>
+                            <tr><td style="text-align:left; font-weight:600;">CO5</td><td>3</td><td>2</td><td>2</td><td>1</td><td>3</td><td>1</td><td>2</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 12px;">
+                    <p>This is a system-generated report from the University ERP Academic Module.</p>
+                    <p>Generated on: ${new Date().toLocaleString()}</p>
+                    <button onclick="window.print()" style="margin-top: 15px; padding: 10px 20px; background: #1e3a8a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Print Report</button>
+                </div>
+            </body>
+            </html>
+            `;
+            
+            printWindow.document.write(html);
+            printWindow.document.close();
+        }
+
+        function toggleExcelFilters() {
+            const type = document.getElementById('excel-export-type').value;
+            document.getElementById('excel-subject-filter').style.display = type === 'subject' ? 'block' : 'none';
+            document.getElementById('excel-faculty-filter').style.display = type === 'faculty' ? 'block' : 'none';
+        }
+
+        function downloadExcelReport() {
+            const type = document.getElementById('excel-export-type').value;
+            const subjectInput = document.getElementById('excel-subject-input').value;
+            const facultyInput = document.getElementById('excel-faculty-input').value;
+            
+            let url = `/api/admin/export-excel?type=${type}`;
+            if (type === 'subject') {
+                if (subjectInput.trim().length === 6 && !subjectInput.includes(' ')) {
+                    url += `&subjectCode=${encodeURIComponent(subjectInput)}`;
+                } else {
+                    url += `&subjectName=${encodeURIComponent(subjectInput)}`;
+                }
+            }
+            if (type === 'faculty' && facultyInput) {
+                url += `&facultyName=${encodeURIComponent(facultyInput)}`;
+            }
+            
+            window.open(url, '_blank');
+        }
+
+        function switchMappingTab(tabId, el) {
+            document.querySelectorAll('.m-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.m-tab').forEach(v => v.classList.remove('active'));
+            document.getElementById(tabId + '-view').classList.add('active');
+            el.classList.add('active');
+        }
 
         function toggleDropdown() { document.getElementById('profileDropdown').classList.toggle('show'); }
         window.onclick = function(e) { if (!e.target.closest('.user-profile-container') && !e.target.closest('header')) document.getElementById('profileDropdown').classList.remove('show'); }

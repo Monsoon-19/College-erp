@@ -272,7 +272,6 @@
             container.innerHTML = '';
             
             const forms = allSubjects.filter(s => s.id === subjectId);
-            const subjectCode = forms.length > 0 ? forms[0].code : '';
             
             const formTypesInfo = {
                 'co': { title: '1. CO Attainment', desc: 'Course Outcome Satisfaction Analysis' },
@@ -284,21 +283,19 @@
                 const info = formTypesInfo[form.form_type] || { title: form.form_type, desc: 'Feedback Form' };
                 const isPending = form.status === 'Pending';
                 
-                const cardStyle = isPending ? 'cursor: pointer;' : 'cursor: not-allowed; opacity: 0.6;';
-                
                 let action = '';
+                let cardStyle = 'cursor: not-allowed; opacity: 0.6;';
+                let badge = `<span style="background:rgba(16,185,129,0.1); color:var(--success); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:600; display:inline-block; margin-top:12px;">Completed</span>`;
+
                 if (isPending) {
-                    if (subjectCode === 'CS3104') {
-                        // CS3104 is Compiler Design, use external Google Forms
-                        action = `onclick="openGoogleForm(${form.subject_id || form.id}, '${form.form_type}')"`;
+                    cardStyle = 'cursor: pointer;';
+                    badge = `<span style="background:rgba(245,158,11,0.1); color:var(--warning); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:600; display:inline-block; margin-top:12px;">Pending</span>`;
+                    if (form.name.toLowerCase().includes('compiler design') || form.code.toLowerCase().includes('cs3104')) {
+                        action = `onclick="openGoogleForm(${form.id}, '${form.form_type}')"`;
                     } else {
                         action = `onclick="window.location.href='feedback-form.html?subject=${form.id}&name=${encodeURIComponent(form.name)}&type=${form.form_type}'"`;
                     }
                 }
-
-                const badge = isPending 
-                    ? `<span style="background:rgba(245,158,11,0.1); color:var(--warning); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:600; display:inline-block; margin-top:12px;">Pending</span>` 
-                    : `<span style="background:rgba(16,185,129,0.1); color:var(--success); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:600; display:inline-block; margin-top:12px;">Completed</span>`;
 
                 container.innerHTML += `
                     <div class="card" style="${cardStyle} transition:transform 0.2s;" ${action} onmouseover="if(${isPending}) this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
@@ -310,39 +307,36 @@
             });
         }
 
-        async function openGoogleForm(subjectId, formType) {
-            const links = {
+        function backToSubjects() {
+            document.getElementById('type-selection').style.display = 'none';
+            document.getElementById('subject-selection').style.display = 'block';
+        }
+
+        function openGoogleForm(subjectId, typeId) {
+            const urls = {
                 'co': 'https://docs.google.com/forms/d/1abyc6rZxf69BY-2duZVyxt_7IT8QWm2QPg49zGeyB1A/viewform?edit_requested=true',
                 'teaching': 'https://docs.google.com/forms/d/1_8inlnOVUQGvfkUTtyE7Wgfp4tEFhrDcEkiRjWIFDaw/viewform?edit_requested=true',
                 'gap': 'https://docs.google.com/forms/d/1LlKwNhaKBgExn9rogu4bJNqBbttKBaaAzGChxMG8a48/viewform?edit_requested=true'
             };
             
-            // Open the form
-            window.open(links[formType] || links['co'], '_blank');
+            if(urls[typeId]) window.open(urls[typeId], '_blank');
 
-            // Mark as submitted in backend silently so faculty tracking updates
-            try {
-                await fetch('/api/feedback', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        student_id: user.id,
-                        subject_id: subjectId,
-                        form_type: formType,
-                        responses: [{ category: formType, question_id: '1', rating: 5 }] // dummy response to satisfy DB
-                    })
+            // Mark as submitted behind the scenes for demo purposes
+            fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    student_id: user.id,
+                    subject_id: subjectId,
+                    form_type: typeId,
+                    responses: [] 
+                })
+            }).then(() => {
+                loadData().then(() => {
+                    const currentSubjectName = document.getElementById('selected-subject-title').textContent.replace(' - Feedback Types', '');
+                    selectSubject(subjectId, currentSubjectName);
                 });
-                
-                // Refresh dashboard to reflect status change
-                setTimeout(() => { location.reload(); }, 1500);
-            } catch(e) {
-                console.error('Error marking as submitted', e);
-            }
-        }
-
-        function backToSubjects() {
-            document.getElementById('type-selection').style.display = 'none';
-            document.getElementById('subject-selection').style.display = 'block';
+            });
         }
 
         // On page load, if returning from feedback, we might want to automatically open the feedback tab.

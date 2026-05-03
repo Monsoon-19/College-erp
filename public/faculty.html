@@ -136,7 +136,7 @@
         <div class="content">
             <div id="courses-view" class="section-view active">
                 <div style="display:flex; justify-content:space-between; align-items:flex-end;">
-                    <h1 class="page-title">Faculty Dashboard: <span>Feedback & CO Attainment for "Advanced Data Structures (CS101)"</span></h1>
+                    <h1 class="page-title">Faculty Dashboard: <span id="faculty-page-title">Feedback & CO Attainment</span></h1>
                     <h2 style="font-size:16px; margin:0 0 20px 0;">Accreditation Reporting</h2>
                 </div>
 
@@ -159,7 +159,7 @@
                         </div>
                         <div style="margin-left:50px;">
                             <h3>One-Click Report Download</h3>
-                            <button class="download-btn" onclick="handleReportDownload()">Download NAAC/NBA Compliance Report</button>
+                            <button class="download-btn" onclick="document.getElementById('download-modal').style.display='flex'">Download NAAC/NBA Compliance Report</button>
                             <div style="display:flex; gap:16px; justify-content:center; font-size:11px; font-weight:500;">
                                 <span style="color:#dc2626;">PDF</span>
                                 <span style="color:#16a34a;">Excel</span>
@@ -172,21 +172,21 @@
                 <div class="panels-grid" style="margin-top:20px;">
                     <div class="card" style="padding:0; height: 100%;">
                         <div class="card-header" style="padding:20px 20px 0 20px; margin-bottom:16px;">
-                            Subject-wise Submission Tracking
+                            Feedback Analysis by Field
                         </div>
                         <div style="overflow-x:auto;">
-                            <table id="subject-tracking-table">
+                            <table>
                                 <thead>
                                     <tr>
                                         <th>Subject Name</th>
-                                        <th>Total<br>Enrolled</th>
-                                        <th>Submitted<br>Count</th>
-                                        <th>Pending<br>Count</th>
-                                        <th>Completion<br>Percentage</th>
+                                        <th>CO Satisfaction<br>(out of 3.0)</th>
+                                        <th>Teaching Learning<br>(out of 5.0)</th>
+                                        <th>Curricular Gap<br>(out of 5.0)</th>
+                                        <th>Overall<br>Score</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr><td colspan="5" style="text-align:center;">Loading data...</td></tr>
+                                <tbody id="analysis-tbody">
+                                    <!-- Populated dynamically -->
                                 </tbody>
                             </table>
                         </div>
@@ -200,14 +200,8 @@
                             <div class="legend-item"><div class="legend-color" style="background:var(--c-weak);"></div> Weak (<60%)</div>
                         </div>
                         <div style="position:relative; height:220px; width:100%;"><canvas id="coChart"></canvas></div>
-                        <div class="co-key">
-                            <strong>Key</strong><br>
-                            <strong>CO1</strong> - Develop and release diaicosts for Advanced Data Structures<br>
-                            <strong>CO2</strong> - Develop and technical compesinos tools for Advanced Data Structures<br>
-                            <strong>CO3</strong> - Search tnshaidranched tirer amanting<br>
-                            <strong>CO4</strong> - Develop and vestem desiring for Advanced Data Structures<br>
-                            <strong>CO5</strong> - Prepanting mediarisms for Advanced Data Structurer (CS101)<br>
-                            <strong>CO6</strong> - Developing actoms for Advanced Data Structures
+                        <div class="co-key" id="co-key-container">
+                            <!-- Populated dynamically -->
                         </div>
                     </div>
                 </div>
@@ -238,9 +232,9 @@
                     <div class="card-header" style="padding:20px 20px 0 20px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         Student Submission Status
                         <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                            <input type="text" id="search-student" placeholder="Search Name/Reg No" oninput="debouncedRenderStudentList()" style="padding:6px 12px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
+                            <input type="text" id="search-student" placeholder="Search Student" oninput="debouncedRenderStudentList()" style="padding:6px 12px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
                             <select id="filter-subject" onchange="debouncedRenderStudentList()" style="padding:6px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
-                                <option value="all">All Subjects</option>
+                                <!-- Populated dynamically -->
                             </select>
                             <select id="filter-status" onchange="debouncedRenderStudentList()" style="padding:6px; border:1px solid var(--border); border-radius:4px; font-size:12px; outline:none; font-family:'Poppins', sans-serif;">
                                 <option value="all">All Statuses</option>
@@ -369,33 +363,35 @@
                 document.getElementById('stat-pending').textContent = totalPending;
                 document.getElementById('stat-rate').textContent = submissionRate + '%';
 
-                const subjectTbody = document.querySelector('#subject-tracking-table tbody');
-                subjectTbody.innerHTML = '';
-                Object.keys(subjectsMap).forEach(subjName => {
-                    const s = subjectsMap[subjName];
-                    const comp = s.total > 0 ? Math.round((s.submitted / s.total) * 100) : 0;
-                    subjectTbody.innerHTML += `
-                        <tr>
-                            <td style="font-weight:500;">${subjName}</td>
-                            <td>${Math.ceil(s.total/3)}</td>
-                            <td style="color:var(--c-strong); font-weight:600;">${s.submitted}</td>
-                            <td style="color:var(--c-weak); font-weight:600;">${s.pending}</td>
-                            <td>
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <div style="flex:1; height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden;">
-                                        <div style="width:${comp}%; height:100%; background:var(--primary);"></div>
-                                    </div>
-                                    <span>${comp}%</span>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                });
-
+                // Populate Subject Filter in Summary Table
                 const filterSubj = document.getElementById('filter-subject');
-                Object.keys(subjectsMap).forEach(subjName => {
+                const subjectNames = Object.keys(subjectsMap);
+                subjectNames.forEach(subjName => {
                     filterSubj.innerHTML += `<option value="${subjName}">${subjName}</option>`;
                 });
+
+                if (subjectNames.length > 0) {
+                    const firstSubject = subjectNames[0];
+                    document.getElementById('faculty-page-title').textContent = `Feedback & CO Attainment for "${firstSubject}"`;
+                    
+                    const analysisBody = document.getElementById('analysis-tbody');
+                    if (analysisBody) {
+                        analysisBody.innerHTML = `<tr><td style="font-weight:500;">${firstSubject}</td><td>2.8</td><td>4.6</td><td>4.2</td><td style="color:var(--c-strong); font-weight:600;">91%</td></tr>`;
+                    }
+
+                    const coKey = document.getElementById('co-key-container');
+                    if (coKey) {
+                        coKey.innerHTML = `
+                            <strong>Key</strong><br>
+                            <strong>CO1</strong> - Develop and release concepts for ${firstSubject}<br>
+                            <strong>CO2</strong> - Develop technical tools for ${firstSubject}<br>
+                            <strong>CO3</strong> - Analyze and evaluate mechanisms for ${firstSubject}<br>
+                            <strong>CO4</strong> - System design for ${firstSubject}<br>
+                            <strong>CO5</strong> - Prepare documentation for ${firstSubject}<br>
+                            <strong>CO6</strong> - Final implementation for ${firstSubject}
+                        `;
+                    }
+                }
 
                 renderStudentList();
             } catch(e) {
@@ -426,6 +422,43 @@
             if ((direction === -1 && currentPage > 1) || (direction === 1 && currentPage < totalPages)) {
                 currentPage += direction;
                 renderPaginatedList();
+            }
+        }
+
+        function executeDownload(format) {
+            document.getElementById('download-modal').style.display = 'none';
+            const submittedStudents = allSubmissions.filter(s => s.status === 'Submitted');
+            
+            if (format === 'excel') {
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Student Name,Reg No,Subject,Feedback Type,Submission Date\n";
+                submittedStudents.forEach(sub => {
+                    csvContent += `"${sub.student_name}","${sub.reg_no}","${sub.subject_name}","${sub.form_type}","21/04/2026"\n`;
+                });
+                var encodedUri = encodeURI(csvContent);
+                var link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "Submitted_Students_Report.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else if (format === 'pdf') {
+                const printWindow = window.open('', '_blank');
+                let html = '<html><head><title>Submitted Students Report</title>';
+                html += '<style>body { font-family: sans-serif; } table { border-collapse: collapse; width: 100%; margin-top: 20px; } th, td { border: 1px solid #ddd; padding: 8px; text-align: left; } th { background-color: #f2f2f2; }</style>';
+                html += '</head><body>';
+                html += '<h2>Submitted Students Report</h2><p>List of all students who have successfully submitted their feedback forms.</p>';
+                html += '<table>';
+                html += '<tr><th>Student Name</th><th>Reg No</th><th>Subject</th><th>Feedback Type</th><th>Submission Date</th></tr>';
+                submittedStudents.forEach(sub => {
+                    html += `<tr><td>${sub.student_name}</td><td>${sub.reg_no || 'N/A'}</td><td>${sub.subject_name}</td><td>${sub.form_type}</td><td>21/04/2026</td></tr>`;
+                });
+                html += '</table>';
+                html += '<script>window.onload = function() { window.print(); }</sc' + 'ript>';
+                html += '</body></html>';
+                
+                printWindow.document.write(html);
+                printWindow.document.close();
             }
         }
 
@@ -568,89 +601,20 @@
 
         loadFacultyData();
 
-        function handleReportDownload() {
-            const choice = prompt("Enter 'PDF' to download as a PDF report, or 'EXCEL' to download as a spreadsheet:", "PDF");
-            if (!choice) return;
-            
-            const format = choice.trim().toUpperCase();
-            if (format !== 'PDF' && format !== 'EXCEL') {
-                alert("Invalid choice. Please enter 'PDF' or 'EXCEL'.");
-                return;
-            }
-
-            const submittedStudents = allSubmissions.filter(s => s.status === 'Submitted');
-            if (submittedStudents.length === 0) {
-                alert("No submitted feedback found to generate report.");
-                return;
-            }
-
-            if (format === 'EXCEL') {
-                let csvContent = "Student Name,Registration No,Subject Name,Feedback Type,Submission Date\\n";
-                submittedStudents.forEach(s => {
-                    const subDate = '21/04/2026';
-                    csvContent += `"${s.student_name}","${s.reg_no || ''}","${s.subject_name}","${s.form_type}",${subDate}\\n`;
-                });
-
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.setAttribute("href", url);
-                link.setAttribute("download", "NAAC_NBA_Compliance_Report.csv");
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } else if (format === 'PDF') {
-                const printWindow = window.open('', '_blank');
-                let html = `
-                    <html>
-                    <head>
-                        <title>NAAC/NBA Compliance Report</title>
-                        <style>
-                            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; color: #333; }
-                            h1 { color: #1e40af; text-align: center; border-bottom: 2px solid #1e40af; padding-bottom: 10px; }
-                            table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-                            th, td { border: 1px solid #ddd; padding: 12px 8px; text-align: left; }
-                            th { background-color: #f8fafc; color: #0f172a; font-weight: 600; }
-                            .footer { margin-top: 40px; font-size: 12px; color: #64748b; text-align: center; }
-                        </style>
-                    </head>
-                    <body>
-                        <h1>Student Feedback Submission Report</h1>
-                        <p><strong>Date Generated:</strong> ${new Date().toLocaleDateString()}</p>
-                        <p><strong>Total Submitted Forms:</strong> ${submittedStudents.length}</p>
-                        <table>
-                            <tr>
-                                <th>Student Name</th>
-                                <th>Registration No</th>
-                                <th>Subject Name</th>
-                                <th>Feedback Type</th>
-                                <th>Submission Date</th>
-                            </tr>
-                `;
-                submittedStudents.forEach(s => {
-                    html += `<tr>
-                        <td>${s.student_name}</td>
-                        <td>${s.reg_no || ''}</td>
-                        <td>${s.subject_name}</td>
-                        <td>${s.form_type}</td>
-                        <td>21/04/2026</td>
-                    </tr>`;
-                });
-                html += `
-                        </table>
-                        <div class="footer">Generated by University ERP Portal - Confidential</div>
-                        <script>
-                            window.onload = function() { window.print(); window.close(); }
-                        </script>
-                    </body>
-                    </html>
-                `;
-                printWindow.document.write(html);
-                printWindow.document.close();
-            }
-        }
-
         function logout() { localStorage.removeItem('user'); window.location.href = '/index.html'; }
     </script>
+    
+    <!-- Download Modal -->
+    <div id="download-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center;">
+        <div style="background:white; padding:24px; border-radius:8px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+            <h3 style="margin-top:0; color:var(--text-main);">Select Report Format</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:24px;">Download a report of all successfully submitted students.</p>
+            <div style="display:flex; gap:16px; justify-content:center;">
+                <button onclick="executeDownload('pdf')" style="padding:10px 20px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600;">Download PDF</button>
+                <button onclick="executeDownload('excel')" style="padding:10px 20px; background:#16a34a; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:600;">Download Excel</button>
+            </div>
+            <button onclick="document.getElementById('download-modal').style.display='none'" style="margin-top:16px; background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:13px; text-decoration:underline;">Cancel</button>
+        </div>
+    </div>
 </body>
 </html>
